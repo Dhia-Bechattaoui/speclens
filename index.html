@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpecLens // AI-PR Auditor & Spec Verifier</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="logo-text">SPECLENS</h1>
+      </div>
+      <span class="logo-tag">v0.0.1 AUDITOR</span>
+    </div>
+    
+    <div class="header-controls">
+      <select id="scenario-selector" class="scenario-select">
+        <option value="checkout_slop">Checkout Refactor (AI Slop/Redundancy)</option>
+        <option value="auth_security">Auth Middleware (Security Risk)</option>
+        <option value="flawless_run">Profile Controller (Flawless Execution)</option>
+      </select>
+      <button id="btn-manual-toggle" class="btn-upload">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        Manual Sandbox
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container Grid -->
+  <main class="dashboard-container">
+
+    <!-- Column 1: Spec Tracking & Agent Trace Logs -->
+    <section class="panel" id="left-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          SPECIFICATION INTEGRITY
+        </h2>
+      </div>
+      
+      <div class="panel-content">
+        <!-- Specs checklist -->
+        <div class="card-section">
+          <h3>
+            Requirements (SPEC.md)
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Hover to trace code</span>
+          </h3>
+          <div class="spec-list" id="requirements-list">
+            <!-- Dynamic loading -->
+          </div>
+        </div>
+
+        <!-- Agent step execution log -->
+        <div class="card-section">
+          <h3>Agent Action Timeline</h3>
+          <div class="timeline" id="agent-timeline">
+            <!-- Dynamic loading -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: Code Diff Viewer -->
+    <section class="panel" id="center-panel" style="border-right: 1px solid rgba(255, 255, 255, 0.05);">
+      <div class="diff-container">
+        <div class="diff-header">
+          <span style="font-weight: 600; font-size: 0.85rem; color: var(--text-secondary);">PROPOSED CODE DIFFS</span>
+          <div class="diff-file-selector" id="diff-tabs-container">
+            <!-- Dynamic tabs -->
+          </div>
+        </div>
+        <div class="diff-body" id="diff-code-body">
+          <!-- Dynamic diff lines rendering -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 3: Dashboard Analysis, Metrics & Prompts -->
+    <section class="panel" id="right-panel">
+      <!-- Tabs for Panel -->
+      <div class="tab-container">
+        <div class="sidebar-tab active" id="tab-auditor" onclick="switchSidebarTab('auditor')">Risk Analysis</div>
+        <div class="sidebar-tab" id="tab-sandbox" onclick="switchSidebarTab('sandbox')">Sandbox Upload</div>
+      </div>
+
+      <!-- Auditor content -->
+      <div class="panel-content" id="sidebar-auditor-content">
+        <!-- Circular gauges -->
+        <div class="score-grid">
+          <div class="score-card">
+            <div class="gauge-container">
+              <svg class="gauge-svg">
+                <circle class="gauge-circle-bg" cx="40" cy="40" r="35"></circle>
+                <circle class="gauge-circle-val" id="gauge-slop" cx="40" cy="40" r="35" stroke="var(--color-warning)"></circle>
+              </svg>
+              <div class="gauge-text" id="gauge-slop-text">0%</div>
+            </div>
+            <div class="score-label">Slop / Bloat</div>
+          </div>
+          
+          <div class="score-card">
+            <div class="gauge-container">
+              <svg class="gauge-svg">
+                <circle class="gauge-circle-bg" cx="40" cy="40" r="35"></circle>
+                <circle class="gauge-circle-val" id="gauge-safety" cx="40" cy="40" r="35" stroke="var(--color-danger)"></circle>
+              </svg>
+              <div class="gauge-text" id="gauge-safety-text">100%</div>
+            </div>
+            <div class="score-label">Safety Score</div>
+          </div>
+        </div>
+
+        <!-- Audit metrics checklist -->
+        <div class="card-section">
+          <h3>Compliance Checks</h3>
+          <div style="display: flex; flex-direction: column; gap: 4px;" id="compliance-checklist">
+            <!-- Dynamic checklist -->
+          </div>
+        </div>
+
+        <!-- Correction prompting dashboard -->
+        <div class="card-section" style="flex: 1; display: flex; flex-direction: column;">
+          <h3 style="margin-bottom: 8px;">Correction Prompt Generator</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">Select any flagged error inside the code diff or click requirements above to construct a repair spec sheet for your AI coding agent.</p>
+          <textarea class="playground-textarea" id="correction-textarea" readonly placeholder="Select a violation code block to load error-fixing instructions..."></textarea>
+          <button class="btn-copy" id="btn-copy-prompt">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy Correction Prompt
+          </button>
+        </div>
+      </div>
+
+      <!-- Sandbox Upload content (Hidden by default) -->
+      <div class="panel-content" id="sidebar-sandbox-content" style="display: none;">
+        <div class="manual-mode-container">
+          <!-- GitHub PR Fetcher Section -->
+          <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;">
+            <label class="manual-input-label" for="sandbox-github-url">Fetch GitHub PR Diff:</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="sandbox-github-url" class="manual-textarea" style="height: 34px; padding: 8px; flex: 1; resize: none; font-family: var(--font-sans);" placeholder="https://github.com/owner/repo/pull/1">
+              <button class="btn-analyze" id="btn-fetch-github" style="height: 34px; line-height: 18px; padding: 0 12px; white-space: nowrap;">Fetch PR</button>
+            </div>
+            <div id="github-fetch-status" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono);"></div>
+          </div>
+
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">Or paste a requirement specification list and a unified git diff below to generate custom auditing analysis.</p>
+          
+          <label class="manual-input-label" for="sandbox-spec">Requirements Spec (e.g. SPEC.md):</label>
+          <textarea class="manual-textarea" id="sandbox-spec" placeholder="- Implement database index for user_id&#10;- Ensure API verifies authorization token"></textarea>
+          
+          <label class="manual-input-label" for="sandbox-diff">Git Diff Content:</label>
+          <textarea class="manual-textarea" id="sandbox-diff" style="height: 150px;" placeholder="diff --git a/app.js b/app.js&#10;index 0123456..789abcd 100644&#10;--- a/app.js&#10;+++ b/app.js&#10;@@ -1,3 +1,6 @@&#10; const auth = require('./auth');&#10;+const db = require('./db');&#10;// TODO: test connection"></textarea>
+          
+          <button class="btn-analyze" id="btn-run-sandbox">Verify & Analyze Custom Diff</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Load script scenario data then application logic -->
+  <script src="scenarios.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "speclens",
+  "version": "0.0.1",
+  "description": "An interactive, high-fidelity developer dashboard to audit and verify AI-generated PRs against specification files.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "ai",
+    "pr-audit",
+    "git",
+    "spec-driven",
+    "code-review",
+    "observability"
+  ],
+  "author": "Dhia Bechattaoui",
+  "license": "MIT"
+}
