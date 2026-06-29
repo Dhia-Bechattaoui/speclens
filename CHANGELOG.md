@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.0] - 2026-06-29
+
+### Added
+- **GitHub PR Diff Fetcher:** Integrated a client-side PR fetch input panel in the Sandbox to retrieve, parse, and visually verify public pull request diff patches in real-time.
+- **Node CORS-Bypassing Proxy Route:** Added a backend server `/api/proxy-diff` proxy to fetch GitHub diff payloads and automatically follow server redirect paths.
+- **Branding Assets:** Added official matched glowing blue hexagon logo (`logo.png`) and premium horizontal theme banner (`banner.png`).
+- **Dashboard Logo Integration:** Integrated the new matched brand logo directly into the application's header menu.
+
 ## [0.0.1] - 2026-06-29
 
 ### Added
@@ -18,4 +26,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Correction Prompt Compiler:** Auto-generates structured instructions to send back to coding agents when violations are clicked.
 - **Static Content Server:** Portable, zero-dependency Node.js HTTP static server logic.
 
+[0.1.0]: https://github.com/dhia-bechattaoui/speclens/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/dhia-bechattaoui/speclens/releases/tag/v0.0.1

@@ -1,6 +1,8 @@
-# SpecLens // AI-PR Auditor & Spec Verifier
+# <img src="assets/logo.png" align="right" width="100" /> SpecLens // AI-PR Auditor & Spec Verifier
 
-> **Version 0.0.1** • Premium Obsidian Dark-Mode developer dashboard designed to bridge the trust gap in AI-assisted code review pipelines.
+![SpecLens Banner](assets/banner.png)
+
+> **Version 0.1.0** • Premium Obsidian Dark-Mode developer dashboard designed to bridge the trust gap in AI-assisted code review pipelines.
 
 In 2026, AI coding agents generate features rapidly, but reviewing their output introduces a high cognitive load. **SpecLens** acts as the verification and audit layer, enabling developers to visually trace code changes against raw specification rules (`SPEC.md`), identify AI "slop" (redundant helper files, bloated code structures), and intercept hidden logic or security vulnerabilities.
 
@@ -11,6 +13,7 @@ In 2026, AI coding agents generate features rapidly, but reviewing their output 
 *   **Spec-to-Code Traceability Matrix:** Hover over specifications in the dashboard to instantly highlight all corresponding added, edited, or deleted lines of code inside the diff viewer.
 *   **Inline Audit Drawer:** Scans code changes and overlays interactive warning alerts (e.g. `[SLOP]`, `[SECURITY]`, `[DRIFT]`) directly on the code diff. Click any alert tag to slide open explanations and correction metrics.
 *   **Agent Execution Stepper:** Integrates visual timeline logs capturing the exact sequence of steps the AI agent took (reading files, executing shell tests, modifying layers) to solve the task.
+*   **GitHub PR Diff Fetcher:** Paste any public GitHub Pull Request URL into the Sandbox panel to fetch and load live code diffs automatically via our CORS-bypassing proxy.
 *   **Interactive Sandbox Upload:** Fully-fledged testing playground where developers can paste their own raw specifications and standard git diff patches to generate visual audit compliance checks on the fly.
 *   **Correction Prompt Generator:** Click on any requirement drift or inline code warning to auto-compile a precise, context-rich Markdown instruction sheet to paste directly back into your AI coding assistant (like Claude Code or PR-Agent) to correct the bug.
 

@@ -1,6 +1,6 @@
 {
   "name": "speclens",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "An interactive, high-fidelity developer dashboard to audit and verify AI-generated PRs against specification files.",
   "main": "server.js",
   "scripts": {
