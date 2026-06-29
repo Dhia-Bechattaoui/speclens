@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0] - 2026-06-29
+
+### Added
+- **Dynamic Sandbox Diff Parser:** Upgraded the Sandbox Diff playground to parse multi-file unified git diffs dynamically, rendering interactive multi-file tabs for customized audits.
+
 ## [0.1.0] - 2026-06-29
 
 ### Added

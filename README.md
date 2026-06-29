@@ -2,7 +2,7 @@
 
 ![SpecLens Banner](assets/banner.png)
 
-> **Version 0.1.0** • Premium Obsidian Dark-Mode developer dashboard designed to bridge the trust gap in AI-assisted code review pipelines.
+> **Version 0.2.0** • Premium Obsidian Dark-Mode developer dashboard designed to bridge the trust gap in AI-assisted code review pipelines.
 
 In 2026, AI coding agents generate features rapidly, but reviewing their output introduces a high cognitive load. **SpecLens** acts as the verification and audit layer, enabling developers to visually trace code changes against raw specification rules (`SPEC.md`), identify AI "slop" (redundant helper files, bloated code structures), and intercept hidden logic or security vulnerabilities.
 

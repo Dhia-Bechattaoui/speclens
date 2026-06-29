@@ -480,11 +480,25 @@ function runSandboxAnalysis() {
 
   // Parser: Simple Git Diff & Specification parser
   const parsedSpecs = parseSandboxSpecs(specText);
-  const parsedDiff = parseSandboxDiff(diffText);
+  const parsedFiles = parseSandboxDiff(diffText);
 
-  // Dynamic audit engine: scan diff lines for vulnerabilities/bloat
-  const annotations = performSandboxAudit(parsedDiff.lines);
-  const totalViolations = Object.keys(annotations).length;
+  if (parsedFiles.length === 0) {
+    alert("Could not parse any files from the input diff.");
+    return;
+  }
+
+  let totalViolations = 0;
+  let totalLinesAdded = 0;
+  let totalLinesRemoved = 0;
+
+  // Run audit on each parsed file
+  parsedFiles.forEach((file) => {
+    const annotations = performSandboxAudit(file.lines);
+    file.annotations = annotations;
+    totalViolations += Object.keys(annotations).length;
+    totalLinesAdded += file.lines.filter(l => l.type === 'addition').length;
+    totalLinesRemoved += file.lines.filter(l => l.type === 'deletion').length;
+  });
 
   // Compute mock values based on scan results
   const hasTodo = diffText.toLowerCase().includes('todo') || diffText.toLowerCase().includes('placeholder');
@@ -498,7 +512,7 @@ function runSandboxAnalysis() {
   let slopScore = 0;
   if (hasTodo) slopScore += 35;
   if (hasHallucination) slopScore += 45;
-  if (parsedDiff.lines.filter(l => l.type === 'addition').length > 40) slopScore += 20;
+  if (totalLinesAdded > 40) slopScore += 20;
 
   // Cap scores
   safetyScore = Math.max(0, Math.min(100, safetyScore));
@@ -512,13 +526,18 @@ function runSandboxAnalysis() {
     safetyScore: safetyScore,
     metrics: {
       totalViolations: totalViolations,
-      filesChanged: 1,
-      linesAdded: parsedDiff.lines.filter(l => l.type === 'addition').length,
-      linesRemoved: parsedDiff.lines.filter(l => l.type === 'deletion').length
+      filesChanged: parsedFiles.length,
+      linesAdded: totalLinesAdded,
+      linesRemoved: totalLinesRemoved
     },
     checklist: parsedSpecs.map((spec, i) => {
-      // Cross check if any requirement is violated
-      const isViable = !Object.values(annotations).some(ann => ann.reqId === `sandbox_req_${i}`);
+      // Cross check if any requirement is violated across all files
+      let isViable = true;
+      parsedFiles.forEach(file => {
+        if (Object.values(file.annotations).some(ann => ann.reqId === `sandbox_req_${i}`)) {
+          isViable = false;
+        }
+      });
       return {
         id: `sandbox_req_${i}`,
         text: spec,
@@ -527,16 +546,10 @@ function runSandboxAnalysis() {
       };
     }),
     timeline: [
-      { step: 1, title: "Initialize Sandbox", detail: "Parsed custom requirements and diff payload.", status: "success" },
+      { step: 1, title: "Initialize Sandbox", detail: `Parsed custom requirements and ${parsedFiles.length} file(s) from diff.`, status: "success" },
       { step: 2, title: "Static Code Analysis", detail: `Scanned code diffs. Detected ${totalViolations} anomalies.`, status: totalViolations > 0 ? "warning" : "success" }
     ],
-    files: [
-      {
-        path: parsedDiff.filename || "custom_sandbox_code.js",
-        lines: parsedDiff.lines,
-        annotations: annotations
-      }
-    ]
+    files: parsedFiles
   };
 
   // Switch back to risk tab to render details
@@ -552,19 +565,34 @@ function parseSandboxSpecs(text) {
 }
 
 function parseSandboxDiff(text) {
-  const lines = [];
-  let filename = "custom_sandbox_code.js";
+  const files = [];
+  let currentFile = null;
   
   const diffLines = text.split('\n');
   let oldLineNum = 0;
   let newLineNum = 0;
 
   diffLines.forEach(line => {
-    if (line.startsWith('+++ b/')) {
-      filename = line.substring(6);
+    if (line.startsWith('diff --git')) {
+      if (currentFile) {
+        files.push(currentFile);
+      }
+      currentFile = {
+        path: "custom_sandbox_code.js",
+        lines: [],
+        annotations: {}
+      };
+      oldLineNum = 0;
+      newLineNum = 0;
       return;
     }
-    if (line.startsWith('@@ ')) {
+    
+    if (line.startsWith('+++ b/') && currentFile) {
+      currentFile.path = line.substring(6);
+      return;
+    }
+    
+    if (line.startsWith('@@ ') && currentFile) {
       // Simple range parser e.g. @@ -1,3 +1,6 @@
       const match = line.match(/@@\s+-(\d+),?\d*\s+\+(\d+),?\d*\s+@@/);
       if (match) {
@@ -574,9 +602,20 @@ function parseSandboxDiff(text) {
       return;
     }
     
+    if (!currentFile && !line.startsWith('index ') && !line.startsWith('--- a/')) {
+      // Fallback if no diff --git header found
+      currentFile = {
+        path: "custom_sandbox_code.js",
+        lines: [],
+        annotations: {}
+      };
+    }
+    
+    if (!currentFile) return;
+
     if (line.startsWith('+') && !line.startsWith('+++')) {
       newLineNum++;
-      lines.push({
+      currentFile.lines.push({
         type: "addition",
         oldNum: null,
         newNum: newLineNum,
@@ -584,16 +623,16 @@ function parseSandboxDiff(text) {
       });
     } else if (line.startsWith('-') && !line.startsWith('---')) {
       oldLineNum++;
-      lines.push({
+      currentFile.lines.push({
         type: "deletion",
         oldNum: oldLineNum,
         newNum: null,
         content: line.substring(1)
       });
-    } else if (!line.startsWith('diff --git') && !line.startsWith('index ')) {
+    } else if (!line.startsWith('index ') && !line.startsWith('--- a/')) {
       oldLineNum++;
       newLineNum++;
-      lines.push({
+      currentFile.lines.push({
         type: "normal",
         oldNum: oldLineNum,
         newNum: newLineNum,
@@ -602,7 +641,11 @@ function parseSandboxDiff(text) {
     }
   });
 
-  return { filename, lines };
+  if (currentFile) {
+    files.push(currentFile);
+  }
+
+  return files;
 }
 
 // Simple rule-based audit check for Sandbox diff lines

@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # SpecLens Coding Agent Rules
 
 This document governs the coding practices and architectural constraints that AI coding agents (such as Claude Code, Cursor, or PR-Agent) must adhere to when operating on the SpecLens codebase.

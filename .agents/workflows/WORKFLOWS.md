@@ -1,3 +1,7 @@
+---
+description: 
+---
+
 # SpecLens Agent Workflows
 
 This document outlines the standard multi-step workflows that AI coding agents should follow when developing features or resolving issues for SpecLens.
